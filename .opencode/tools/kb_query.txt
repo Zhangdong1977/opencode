@@ -1,0 +1,40 @@
+Use this tool to query the knowledge base for safety standards, regulations, and risk factors.
+
+This tool searches a Neo4j knowledge graph containing:
+1. Safety regulations and standards (JGJ series, GB standards)
+2. Risk factors and hazards categorized by type
+3. Safety requirements for different scenarios
+4. Inspection checkpoints and compliance criteria
+
+Parameters:
+- query (required): Search query - can be keywords or natural language description
+- category (optional): Filter by category:
+  * personal_protection: PPE requirements
+  * equipment: Equipment safety standards
+  * environment: Environmental safety factors
+  * fire_safety: Fire prevention requirements
+  * high_altitude_work: Work above 2 meters
+  * scaffolding: Scaffolding safety
+  * temporary_electricity: Electrical safety
+  * blasting: Blasting operations
+- limit: Number of results to return (1-100, default 10)
+- strategy: Search strategy:
+  * graph_only: Graph database traversal only
+  * semantic_only: Semantic vector search only
+  * hybrid_fusion: Combine both methods
+  * hybrid_rerank: Hybrid with result reranking
+- match_threshold: Minimum similarity score (0.0-1.0, default 0.6)
+
+Best practices:
+- Start with broad queries using hybrid_fusion strategy
+- Use specific categories when you know the domain
+- Retrieve 5-10 results for comprehensive coverage
+- Use match_threshold=0.7 or higher for precise matches
+- Cross-reference vision analysis findings with knowledge base
+
+Example queries:
+- "High altitude work safety requirements"
+- "Scaffolding erection standards"
+- "PPE requirements for construction workers"
+- "Fire safety equipment specifications"
+- "Electrical safety temporary wiring"

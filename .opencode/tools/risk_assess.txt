@@ -1,0 +1,45 @@
+Use this tool to perform comprehensive risk assessment and scoring.
+
+This tool:
+1. Aggregates findings from vision analysis and knowledge base queries
+2. Calculates risk scores for each identified hazard
+3. Determines overall risk level (low/medium/high/critical)
+4. Generates prioritized remediation recommendations
+5. Produces structured assessment results
+
+Parameters:
+- image_path: Path to the analyzed image
+- scene_context: Scene description and detected elements
+- risk_points: Array of identified risk points with:
+  * type: Risk category (ppe, equipment, fire, etc.)
+  * description: Detailed risk description
+  * severity: Severity level (critical/high/medium/low)
+  * location: Where the risk was detected
+  * standard_ref: Applicable safety standard reference
+- evidence: Supporting evidence for each risk
+- include_recommendations: Whether to generate remediation recommendations
+
+Best practices:
+- Use after completing vision analysis and knowledge base queries
+- Include all detected risk points, even minor ones
+- Provide specific locations for each risk
+- Reference applicable safety standards
+- Set include_recommendations=true for actionable outputs
+
+Risk scoring:
+- critical: +25 points (life-threatening risks)
+- high: +15 points (serious injury risks)
+- medium: +8 points (minor violation risks)
+- low: +3 points (minor issues)
+
+Overall risk level:
+- 70+ points: critical (immediate action required)
+- 50-69 points: high (urgent action needed)
+- 25-49 points: medium (action required)
+- <25 points: low (monitor and improve)
+
+Output includes:
+- Overall risk score and level
+- Prioritized risk point list
+- Specific recommendations for each risk level
+- Priority actions with deadlines

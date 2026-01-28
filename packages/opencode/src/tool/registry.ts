@@ -146,10 +146,26 @@ export namespace ToolRegistry {
           return true
         })
         .map(async (t) => {
-          using _ = log.time(t.id)
-          return {
-            id: t.id,
-            ...(await t.init({ agent })),
+          // 使用 DEBUG 级别记录工具初始化，减少 INFO 日志噪音
+          const now = Date.now()
+          log.debug(t.id, { status: "started" })
+          try {
+            const result = {
+              id: t.id,
+              ...(await t.init({ agent })),
+            }
+            log.debug(t.id, {
+              status: "completed",
+              duration: Date.now() - now,
+            })
+            return result
+          } catch (error) {
+            log.error(t.id, {
+              status: "failed",
+              duration: Date.now() - now,
+              error: error instanceof Error ? error.message : String(error),
+            })
+            throw error
           }
         }),
     )

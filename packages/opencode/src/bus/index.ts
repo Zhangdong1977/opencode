@@ -46,7 +46,12 @@ export namespace Bus {
       type: def.type,
       properties,
     }
-    log.info("publishing", {
+    // 测试日志：验证新代码是否被执行
+    if (def.type === "message.part.updated") {
+      console.log("[CODE-UPDATE-TEST] Using DEBUG level for bus.publish")
+    }
+    // 使用 DEBUG 级别记录事件发布，减少高频事件的日志噪音
+    log.debug("publishing", {
       type: def.type,
     })
     const pending = []
@@ -87,14 +92,16 @@ export namespace Bus {
   }
 
   function raw(type: string, callback: (event: any) => void) {
-    log.info("subscribing", { type })
+    // 使用 DEBUG 级别记录订阅，减少日志噪音
+    log.debug("subscribing", { type })
     const subscriptions = state().subscriptions
     let match = subscriptions.get(type) ?? []
     match.push(callback)
     subscriptions.set(type, match)
 
     return () => {
-      log.info("unsubscribing", { type })
+      // 使用 DEBUG 级别记录取消订阅
+      log.debug("unsubscribing", { type })
       const match = subscriptions.get(type)
       if (!match) return
       const index = match.indexOf(callback)

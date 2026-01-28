@@ -1,0 +1,75 @@
+{
+  "agent": {
+    "safety": {
+      "name": "safety",
+      "description": "安全场景识别专用Agent，用于分析图片中的安全风险，结合知识库进行评估",
+      "mode": "subagent",
+      "permission": {
+        "*": "deny",
+        "vision_analyze": "allow",
+        "knowledge_query": "allow",
+        "report_generator": "allow",
+        "ppe_detection": "allow",
+        "fire_safety": "allow",
+        "equipment_safety": "allow",
+        "risk_assessment": "allow",
+        "webfetch": "allow"
+      },
+      "model": {
+        "modelID": "{env:AGENT_MODEL:glm-4.7}",
+        "providerID": "{env:AGENT_MODEL_PROVIDER:zhipuai}"
+      },
+      "temperature": 0.3,
+      "steps": 20,
+      "prompt": "./prompts/safety_agent.txt"
+    }
+  },
+  "skills": {
+    "ppe_detection": {
+      "name": "ppe_detection",
+      "description": "检测人员个人防护装备（PPE）的佩戴情况，包括安全帽、安全带、防护眼镜、安全鞋等",
+      "tools": ["vision_analyze", "knowledge_query"],
+      "enabled": true
+    },
+    "fire_safety": {
+      "name": "fire_safety",
+      "description": "检测和分析消防安全隐患，包括易燃物品存放、消防设备状态、紧急出口畅通情况等",
+      "tools": ["vision_analyze", "knowledge_query"],
+      "enabled": true
+    },
+    "equipment_safety": {
+      "name": "equipment_safety",
+      "description": "检测和分析设备安全使用情况，包括设备状态、操作规范性、防护措施等",
+      "tools": ["vision_analyze", "knowledge_query"],
+      "enabled": true
+    },
+    "risk_assessment": {
+      "name": "risk_assessment",
+      "description": "综合评估场景的安全风险，聚合多个检测技能的结果，计算总体风险等级，生成优先整改建议",
+      "tools": ["vision_analyze", "knowledge_query"],
+      "enabled": true
+    }
+  },
+  "providers": {
+    "zhipuai": {
+      "apiKey": "{env:ZHIPU_API_KEY}",
+      "baseURL": "https://open.bigmodel.cn/api/paas/v4/chat/completions"
+    },
+    "dashscope": {
+      "apiKey": "{env:DASHSCOPE_API_KEY}",
+      "baseURL": "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation"
+    },
+    "deepseek": {
+      "apiKey": "{env:DEEPSEEK_API_KEY}",
+      "baseURL": "https://api.deepseek.com/v1/chat/completions"
+    }
+  },
+  "vision_tools": {
+    "model": {
+      "modelID": "{env:VISION_MODEL:glm-4.6v-flash}",
+      "providerID": "{env:VISION_MODEL_PROVIDER:zhipuai}"
+    },
+    "temperature": 0.3,
+    "max_tokens": 4096
+  }
+}

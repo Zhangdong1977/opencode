@@ -1,0 +1,45 @@
+Use this tool to generate formal safety assessment reports.
+
+This tool creates professional reports in PDF or CSV format containing:
+1. Executive summary with overall risk assessment
+2. Detailed scene analysis and findings
+3. Complete risk point inventory with photos
+4. Recommendations and priority actions
+5. Reference standards and regulations
+
+Parameters:
+- assessment_result: Complete assessment result object containing:
+  * scene_context: Scene analysis data
+  * risk_assessment: Risk evaluation and scores
+  * risk_points: Detailed list of identified risks
+  * recommendations: Remediation suggestions
+- format: Output format - "pdf" (default) or "csv"
+- type: Report type:
+  * assessment: Standard safety assessment report
+  * daily: Daily inspection summary
+  * weekly: Weekly safety summary
+  * monthly: Monthly safety trend report
+  * custom: Custom formatted report
+- title: Report title (default: auto-generated from image_id and timestamp)
+
+Best practices:
+- Use PDF format for formal reports and presentations
+- Use CSV format for data analysis and bulk processing
+- Include all assessment data for complete documentation
+- Provide descriptive titles for easy identification
+- Generate reports after completing full risk assessment
+
+Report sections (PDF):
+1. Cover page with title, date, and overall risk level
+2. Executive summary
+3. Scene context and analysis
+4. Risk point inventory with severity ratings
+5. Priority actions with deadlines
+6. Detailed recommendations
+7. Reference standards
+8. Metadata (assessment time, tools used, confidence)
+
+Report sections (CSV):
+- Flat data export with all risk points
+- Machine-readable format for integration
+- Includes all metadata and references
