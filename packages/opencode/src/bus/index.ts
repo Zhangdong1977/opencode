@@ -46,10 +46,6 @@ export namespace Bus {
       type: def.type,
       properties,
     }
-    // 测试日志：验证新代码是否被执行
-    if (def.type === "message.part.updated") {
-      console.log("[CODE-UPDATE-TEST] Using DEBUG level for bus.publish")
-    }
     // 使用 DEBUG 级别记录事件发布，减少高频事件的日志噪音
     log.debug("publishing", {
       type: def.type,
