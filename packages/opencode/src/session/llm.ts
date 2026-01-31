@@ -24,6 +24,7 @@ import { SystemPrompt } from "./system"
 import { Flag } from "@/flag/flag"
 import { PermissionNext } from "@/permission/next"
 import { Auth } from "@/auth"
+import { Provider } from "@/provider/provider"
 
 export namespace LLM {
   const log = Log.create({ service: "llm" })
@@ -58,6 +59,25 @@ export namespace LLM {
       modelID: input.model.id,
       providerID: input.model.providerID,
     })
+
+    // 新增：记录请求详情
+    if (Flag.OPENCODE_LLM_LOG_ENABLED) {
+      l.info("llm_request", {
+        sessionID: input.sessionID,
+        agent: input.agent.name,
+        mode: input.agent.mode,
+        modelID: input.model.id,
+        providerID: input.model.providerID,
+        messageCount: input.messages.length,
+        toolCount: Object.keys(input.tools).length,
+        messages: input.messages.map((msg) => ({
+          role: msg.role,
+          content: msg.content,
+        })),
+        tools: Object.keys(input.tools),
+      })
+    }
+
     const [language, cfg, provider, auth] = await Promise.all([
       Provider.getLanguage(input.model),
       Config.get(),

@@ -988,6 +988,22 @@ export namespace Provider {
         const fetchFn = customFetch ?? fetch
         const opts = init ?? {}
 
+        // 日志：记录 API 调用信息
+        const requestUrl = typeof input === 'string' ? input : input.url
+        const apiKey = options["apiKey"]
+        const maskedKey = apiKey ? `${apiKey.slice(0, 8)}...${apiKey.slice(-4)}` : 'none'
+
+        log.info("LLM API Request", {
+          url: requestUrl,
+          apiKey: maskedKey,
+          providerId: model.providerID,
+          modelId: model.id,
+          method: opts.method || 'POST',
+          hasApiKey: !!apiKey,
+          apiKeyLength: apiKey?.length || 0,
+          baseURL: options["baseURL"],
+        })
+
         if (options["timeout"] !== undefined && options["timeout"] !== null) {
           const signals: AbortSignal[] = []
           if (opts.signal) signals.push(opts.signal)
@@ -1016,10 +1032,57 @@ export namespace Provider {
           }
         }
 
+        const startTime = Date.now()
         return fetchFn(input, {
           ...opts,
           // @ts-ignore see here: https://github.com/oven-sh/bun/issues/16682
           timeout: false,
+        }).then(async (response: Response) => {
+          const duration = Date.now() - startTime
+          const requestUrl = typeof input === 'string' ? input : input.url
+          const maskedKey = apiKey ? `${apiKey.slice(0, 8)}...${apiKey.slice(-4)}` : 'none'
+
+          // 记录响应信息
+          log.info("LLM API Response", {
+            url: requestUrl,
+            apiKey: maskedKey,
+            providerId: model.providerID,
+            modelId: model.id,
+            status: response.status,
+            statusText: response.statusText,
+            durationMs: duration,
+            success: response.ok,
+          })
+
+          // 如果失败，记录错误详情
+          if (!response.ok) {
+            log.error("LLM API Error", {
+              url: requestUrl,
+              apiKey: maskedKey,
+              providerId: model.providerID,
+              modelId: model.id,
+              status: response.status,
+              statusText: response.statusText,
+              durationMs: duration,
+            })
+          }
+
+          return response
+        }).catch((error: Error) => {
+          const duration = Date.now() - startTime
+          const requestUrl = typeof input === 'string' ? input : input.url
+          const maskedKey = apiKey ? `${apiKey.slice(0, 8)}...${apiKey.slice(-4)}` : 'none'
+
+          log.error("LLM API Request Failed", {
+            url: requestUrl,
+            apiKey: maskedKey,
+            providerId: model.providerID,
+            modelId: model.id,
+            error: error.message,
+            durationMs: duration,
+          })
+
+          throw error
         })
       }
 

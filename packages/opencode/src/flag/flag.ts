@@ -47,6 +47,9 @@ export namespace Flag {
   export const OPENCODE_DISABLE_FILETIME_CHECK = truthy("OPENCODE_DISABLE_FILETIME_CHECK")
   export const OPENCODE_EXPERIMENTAL_PLAN_MODE = OPENCODE_EXPERIMENTAL || truthy("OPENCODE_EXPERIMENTAL_PLAN_MODE")
 
+  // LLM 交互日志开关
+  export const OPENCODE_LLM_LOG_ENABLED = truthy("OPENCODE_LLM_LOG_ENABLED")
+
   function number(key: string) {
     const value = process.env[key]
     if (!value) return undefined

@@ -10,6 +10,7 @@ import { SessionRetry } from "./retry"
 import { SessionStatus } from "./status"
 import { Plugin } from "@/plugin"
 import type { Provider } from "@/provider/provider"
+import { Flag } from "@/flag/flag"
 import { LLM } from "./llm"
 import { Config } from "@/config/config"
 import { SessionCompaction } from "./compaction"
@@ -126,6 +127,16 @@ export namespace SessionProcessor {
                 case "tool-call": {
                   const match = toolcalls[value.toolCallId]
                   if (match) {
+                    // 新增：记录工具调用
+                    if (Flag.OPENCODE_LLM_LOG_ENABLED) {
+                      log.info("tool_call", {
+                        sessionID: input.sessionID,
+                        toolName: value.toolName,
+                        toolCallId: value.toolCallId,
+                        input: value.input,
+                      })
+                    }
+
                     const part = await Session.updatePart({
                       ...match,
                       tool: value.toolName,
@@ -172,6 +183,18 @@ export namespace SessionProcessor {
                 case "tool-result": {
                   const match = toolcalls[value.toolCallId]
                   if (match && match.state.status === "running") {
+                    // 新增：记录工具执行结果
+                    if (Flag.OPENCODE_LLM_LOG_ENABLED) {
+                      const duration = Date.now() - match.state.time.start
+                      log.info("tool_result", {
+                        sessionID: input.sessionID,
+                        toolName: value.toolName,
+                        toolCallId: value.toolCallId,
+                        duration,
+                        output: value.output?.output,
+                      })
+                    }
+
                     await Session.updatePart({
                       ...match,
                       state: {
@@ -196,6 +219,16 @@ export namespace SessionProcessor {
                 case "tool-error": {
                   const match = toolcalls[value.toolCallId]
                   if (match && match.state.status === "running") {
+                    // 新增：记录工具错误
+                    if (Flag.OPENCODE_LLM_LOG_ENABLED) {
+                      const duration = Date.now() - match.state.time.start
+                      log.error("tool_error", {
+                        sessionID: input.sessionID,
+                        toolName: value.toolName,
+                        error: value.error instanceof Error ? value.error.message : String(value.error),
+                      })
+                    }
+
                     await Session.updatePart({
                       ...match,
                       state: {
@@ -239,6 +272,17 @@ export namespace SessionProcessor {
                     usage: value.usage,
                     metadata: value.providerMetadata,
                   })
+
+                  // 新增：记录完成统计
+                  if (Flag.OPENCODE_LLM_LOG_ENABLED) {
+                    log.info("llm_response_complete", {
+                      sessionID: input.sessionID,
+                      finishReason: value.finishReason,
+                      tokens: usage.tokens,
+                      cost: usage.cost,
+                    })
+                  }
+
                   input.assistantMessage.finish = value.finishReason
                   input.assistantMessage.cost += usage.cost
                   input.assistantMessage.tokens = usage.tokens
@@ -305,6 +349,15 @@ export namespace SessionProcessor {
                 case "text-end":
                   if (currentText) {
                     currentText.text = currentText.text.trimEnd()
+
+                    // 新增：记录文本生成完成
+                    if (Flag.OPENCODE_LLM_LOG_ENABLED) {
+                      log.info("text_generation_complete", {
+                        sessionID: input.sessionID,
+                        text: currentText.text,
+                      })
+                    }
+
                     const textOutput = await Plugin.trigger(
                       "experimental.text.complete",
                       {
