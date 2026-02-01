@@ -12,7 +12,6 @@
         "ppe_detection": "allow",
         "fire_safety": "allow",
         "equipment_safety": "allow",
-        "risk_assessment": "allow",
         "webfetch": "allow"
       },
       "model": {
@@ -40,12 +39,6 @@
     "equipment_safety": {
       "name": "equipment_safety",
       "description": "检测和分析设备安全使用情况，包括设备状态、操作规范性、防护措施等",
-      "tools": ["vision_analyze", "knowledge_query"],
-      "enabled": true
-    },
-    "risk_assessment": {
-      "name": "risk_assessment",
-      "description": "综合评估场景的安全风险，聚合多个检测技能的结果，计算总体风险等级，生成优先整改建议",
       "tools": ["vision_analyze", "knowledge_query"],
       "enabled": true
     }
